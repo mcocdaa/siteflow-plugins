@@ -49,7 +49,7 @@
 .sf-ext-reading-progress .sf-rp-pill {
   position: fixed;
   bottom: 20px;
-  right: 20px;
+  right: calc(20px + var(--sf-corner-br-offset, 0px));
   z-index: 40;
   pointer-events: auto;
   display: inline-flex;
@@ -74,21 +74,13 @@
 
 .sf-ext-reading-progress[data-sf-rp-pill-pos="bottom-left"] .sf-rp-pill {
   right: auto;
-  left: 20px;
+  left: calc(20px + var(--sf-corner-bl-offset, 0px));
 }
 
 .sf-ext-reading-progress[data-sf-rp-pill-pos="top-right"] .sf-rp-pill {
   bottom: auto;
   top: 16px;
-  right: 20px;
-}
-
-body.has-mascot.mascot-right .sf-ext-reading-progress[data-sf-rp-pill-pos="bottom-right"] .sf-rp-pill {
-  right: 120px;
-}
-
-body.has-mascot.mascot-left .sf-ext-reading-progress[data-sf-rp-pill-pos="bottom-left"] .sf-rp-pill {
-  left: 120px;
+  right: calc(20px + var(--sf-corner-tr-offset, 0px));
 }
 
 .sf-ext-reading-progress .sf-rp-pill:hover {
@@ -132,48 +124,22 @@ body.has-mascot.mascot-left .sf-ext-reading-progress[data-sf-rp-pill-pos="bottom
   stroke: var(--text, #0f172a);
 }
 
-@media (max-width: 768px) {
-  body.has-mascot:not(.mascot-mobile-visible)
-    .sf-ext-reading-progress[data-sf-rp-pill-pos="bottom-right"]
-    .sf-rp-pill {
-    right: 14px;
-  }
-
-  body.has-mascot:not(.mascot-mobile-visible)
-    .sf-ext-reading-progress[data-sf-rp-pill-pos="bottom-left"]
-    .sf-rp-pill {
-    left: 14px;
-  }
-}
-
 @media (max-width: 640px) {
   .sf-ext-reading-progress .sf-rp-pill {
     bottom: 14px;
-    right: 14px;
+    right: calc(14px + var(--sf-corner-br-offset, 0px));
     padding: 5px 9px 5px 7px;
     font-size: 11px;
   }
 
-  body.has-mascot.mascot-right.mascot-mobile-visible
-    .sf-ext-reading-progress[data-sf-rp-pill-pos="bottom-right"]
-    .sf-rp-pill {
-    right: 112px;
-  }
-
-  body.has-mascot.mascot-left.mascot-mobile-visible
-    .sf-ext-reading-progress[data-sf-rp-pill-pos="bottom-left"]
-    .sf-rp-pill {
-    left: 112px;
-  }
-
   .sf-ext-reading-progress[data-sf-rp-pill-pos="bottom-left"] .sf-rp-pill {
-    left: 14px;
+    left: calc(14px + var(--sf-corner-bl-offset, 0px));
     right: auto;
   }
 
   .sf-ext-reading-progress[data-sf-rp-pill-pos="top-right"] .sf-rp-pill {
     top: 12px;
-    right: 14px;
+    right: calc(14px + var(--sf-corner-tr-offset, 0px));
   }
 }
 

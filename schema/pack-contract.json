@@ -1,0 +1,175 @@
+{
+  "contract_version": 1,
+  "schema_version": 1,
+  "limits": {
+    "max_packs": 20,
+    "max_plugins_per_pack": 30,
+    "max_pack_archive_bytes": 10485760,
+    "max_pack_extract_bytes": 20971520,
+    "max_pack_zip_entries": 300,
+    "max_expansion_ratio": 100,
+    "max_asset_file_bytes": 262144,
+    "max_manifest_bytes": 262144,
+    "max_assets_per_kind": 5,
+    "max_config_fields": 20,
+    "max_select_options": 30,
+    "max_theme_tokens": 30,
+    "max_theme_token_len": 160,
+    "max_icon_overrides": 30,
+    "max_svg_elements": 500,
+    "max_svg_depth": 20
+  },
+  "allowlists": {
+    "targets": [
+      "blog",
+      "bottle",
+      "resume",
+      "space"
+    ],
+    "pages": [
+      "bottle",
+      "list",
+      "post",
+      "resume",
+      "space"
+    ],
+    "capabilities": [
+      "accepts_visitor_input",
+      "has_children",
+      "has_content",
+      "has_items",
+      "has_posts",
+      "is_personal_profile",
+      "supports_layout"
+    ],
+    "slots": [
+      "aside",
+      "body_end",
+      "body_start",
+      "footer",
+      "header",
+      "main_start",
+      "none",
+      "overlay",
+      "title_deco"
+    ],
+    "mount_tags": [
+      "aside",
+      "div",
+      "section",
+      "span"
+    ],
+    "field_kinds": [
+      "boolean",
+      "number",
+      "range",
+      "select",
+      "text",
+      "textarea"
+    ],
+    "asset_exts": [
+      ".css",
+      ".gif",
+      ".jpeg",
+      ".jpg",
+      ".js",
+      ".json",
+      ".png",
+      ".svg",
+      ".webp",
+      ".woff2"
+    ],
+    "override_icons": [
+      "arrow-left",
+      "arrow-right",
+      "book-open",
+      "briefcase",
+      "external-link",
+      "file-text",
+      "folder",
+      "globe",
+      "graduation-cap",
+      "layers",
+      "link",
+      "lock",
+      "mail",
+      "map-pin",
+      "maximize",
+      "notebook-pen",
+      "phone",
+      "pin",
+      "printer",
+      "search",
+      "settings",
+      "wrench"
+    ]
+  },
+  "theme_tokens": {
+    "all": [
+      "--accent",
+      "--accent-soft",
+      "--bg",
+      "--bg-card",
+      "--bg-hover",
+      "--border",
+      "--border-hover",
+      "--font-family",
+      "--muted",
+      "--radius-btn",
+      "--radius-card",
+      "--shadow-hover",
+      "--surface",
+      "--text",
+      "--text-muted"
+    ],
+    "color": [
+      "--accent",
+      "--accent-soft",
+      "--bg",
+      "--bg-card",
+      "--bg-hover",
+      "--border",
+      "--border-hover",
+      "--muted",
+      "--surface",
+      "--text",
+      "--text-muted"
+    ],
+    "length": [
+      "--radius-btn",
+      "--radius-card"
+    ],
+    "font": [
+      "--font-family"
+    ],
+    "shadow": [
+      "--shadow-hover"
+    ]
+  },
+  "patterns": {
+    "pack_id": "^[a-z][a-z0-9-]{1,31}$",
+    "ext_id": "^[a-z][a-z0-9_]{1,31}$",
+    "semver": "^[0-9]{1,4}\\.[0-9]{1,4}\\.[0-9]{1,4}(?:-[a-zA-Z0-9.-]{1,32})?$",
+    "icon": "^[a-z0-9-]{1,32}$",
+    "plugin_path": "^plugins/([a-z][a-z0-9_]{1,31})$",
+    "field_key": "^[a-z][a-z0-9_]{0,39}$",
+    "safe_css_class": "^[a-zA-Z][a-zA-Z0-9_-]{0,48}$"
+  },
+  "svg": {
+    "forbidden_tags": [
+      "a",
+      "audio",
+      "embed",
+      "foreignobject",
+      "handler",
+      "iframe",
+      "image",
+      "object",
+      "script",
+      "set",
+      "style",
+      "use",
+      "video"
+    ]
+  }
+}
