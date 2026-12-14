@@ -2,7 +2,7 @@
 
 English | [简体中文](./README_CN.md)
 
-The official declarative extension plugin pack (`schema_version: 1`) for **SiteFlow**. Subscribe to this repository directly inside any SiteFlow instance to install lightweight, CSP-compliant frontend plugins spanning **Blog**, **Space**, and **Resume** projects.
+The official declarative extension plugin pack (`schema_version: 1`) for **SiteFlow**. Subscribe to this repository directly inside any SiteFlow instance to install lightweight, CSP-compliant frontend plugins spanning **Blog**, **Space**, **Resume**, and **Bottle** projects.
 
 ---
 
@@ -10,7 +10,7 @@ The official declarative extension plugin pack (`schema_version: 1`) for **SiteF
 
 ### Option 1: Subscribe via GitHub URL (Recommended)
 
-1. Open any **Blog**, **Space**, or **Resume** admin page in SiteFlow.
+1. Open any **Blog**, **Space**, **Resume**, or **Bottle** admin page (or Site Default Extensions) in SiteFlow.
 2. Expand **Plugin Subscriptions (插件订阅源)** inside the Extensions section.
 3. Paste the repository URL and click **Subscribe**:
    ```text
@@ -39,23 +39,9 @@ Every plugin from an external pack receives a namespaced canonical ID (`siteflow
 
 ---
 
-## Built-In Official Plugins vs. Pack Plugins
+## Built-In Extensions vs. Declarative Plugin Packs
 
-SiteFlow separates **built-in official plugins** (`pack_id: "official"`, bundled directly in SiteFlow with deeper server-side hooks) from **declarative plugin packs** (pure JSON + static CSS/JS/SVG assets subscribed from GitHub or ZIP archives):
-
-| Category | Plugin ID | Targets | Scope & Capabilities |
-| :--- | :--- | :--- | :--- |
-| Built-in (`official`) | `post_cover` | `blog` | Article cover image upload, list card & post header slots |
-| Built-in (`official`) | `post_background` | `blog` | Atmospheric blog background presets, custom image upload, opacity & card surface controls |
-| Built-in (`official`) | `mascot` | `blog`, `space` | Interactive chibi SVG mascot (v2), custom avatar upload, free dragging & optional streaming AI chat |
-| Built-in (`official`) | `space_banner` | `space` | Server-rendered dismissible announcement banner at the top of a space |
-| Built-in (`official`) | `space_background` | `space` | Space background presets, custom wallpaper upload & frosted card surface mode |
-| Built-in (`official`) | `resume_style` | `resume` | Accent palette, paper tone, density, typography & print-safe styling presets |
-| Pack (`siteflow-plugins`) | `reading_progress` | `blog` | Declarative client-side scroll progress rail & percentage pill |
-| Pack (`siteflow-plugins`) | `code_copy_badge` | `blog` | Declarative code block toolbar with language chip & clipboard copy |
-| Pack (`siteflow-plugins`) | `space_welcome_badge` | `space` | Declarative space status bar & live gallery card counter |
-| Pack (`siteflow-plugins`) | `resume_print_badge` | `resume` | Declarative resume availability ribbon with print visibility switch |
-| Pack (`siteflow-plugins`) | `dafeiyu_theme` | `space`, `blog`, `resume` | Declarative deep-sea theme tokens, custom SVG icon set & animated title whale badge |
+SiteFlow keeps **built-in official extensions** (`pack_id: "official"`, with server-side hooks) inside the core repository and decouples pure client-side themes/widgets into **declarative plugin packs** (JSON manifests + static CSS/JS/SVG). See SiteFlow's [`docs/PLUGIN_DESIGN.md`](https://github.com/mcocdaa/SiteFlow/blob/main/docs/PLUGIN_DESIGN.md) for the authoritative catalog of built-in extensions, `PageSurface` capabilities, and three-tier inheritance rules.
 
 ---
 
@@ -63,10 +49,16 @@ SiteFlow separates **built-in official plugins** (`pack_id: "official"`, bundled
 
 ```text
 siteflow-plugins/
+├── AGENTS.md
+├── CONTRIBUTING.md
 ├── LICENSE
 ├── README.md
 ├── README_CN.md
 ├── siteflow-pack.json
+├── schema/
+│   └── pack-contract.json
+├── scripts/
+│   └── validate_pack.py
 └── plugins/
     ├── reading_progress/
     │   ├── plugin.json
@@ -133,8 +125,9 @@ siteflow-plugins/
 | `description` / `description_en` | No | 0..300 chars | Localized short summaries. |
 | `version` | Yes | Semver (e.g. `"1.0.0"`) | Plugin version. |
 | `icon` | No | Lucide icon key in SiteFlow `icons.html` (falls back to `"puzzle"`) | Card icon in the admin UI. |
-| `targets` | Yes | Non-empty subset of `["blog", "space", "resume"]` | Project types where this plugin can be enabled. |
-| `pages` | No | Subset of `["list", "post", "space", "resume"]` | Specific rendered pages where assets/mount load. |
+| `targets` | Conditional | Non-empty subset of `["blog", "space", "resume", "bottle"]` (optional when `requires`/`excludes` is set) | Project types where this plugin can be enabled. |
+| `requires` / `excludes` | No | Subsets of `PageSurface` capabilities (`has_content`, `has_children`, `has_items`, `has_posts`, `accepts_visitor_input`, `is_personal_profile`, `supports_layout`; must not overlap) | Capability-based page targeting (resolved automatically across registered page types). |
+| `pages` | No | Subset of `["list", "post", "space", "resume", "bottle"]` | Specific rendered pages where assets/mount load. |
 | `slot` | Yes | `"body_start" \| "main_start" \| "body_end" \| "header" \| "aside" \| "overlay" \| "footer" \| "title_deco" \| "none"` | Template injection slot for the mount element. |
 | `assets` | Yes | `{"css": [...<=5], "js": [...<=5]}` under `assets/`, each `<= 256 KB` | Static stylesheets and deferred scripts served same-origin. |
 | `mount` | No | `{"tag": "div"\|"aside"\|"section"\|"span", "class": "...", "aria_label": "<=80"}` | Safe declarative mount element rendered by SiteFlow. |
@@ -169,7 +162,7 @@ Authoring best practices used across all plugins in this pack:
 - Query mounts with `[data-sf-pack-plugin$=".<id>"]` so forks under a custom `pack_id` work without code changes.
 - Parse `[data-sf-pack-config]` inside `try / catch` with defensive defaults.
 - Build DOM strictly with `document.createElement`, `document.createElementNS`, and `.textContent` (never `.innerHTML`).
-- Style against SiteFlow CSS custom properties (`--bg`, `--surface`, `--border`, `--text`, `--text-muted`, `--accent`, `--font-mono`) with crisp light/dark fallbacks.
+- Style against SiteFlow CSS custom properties (`--bg`, `--surface`, `--border`, `--text`, `--text-muted`, `--accent`, `--font-mono`) with crisp light/dark fallbacks, and position corner widgets using generic offset tokens (`--sf-corner-br-offset`, `--sf-corner-bl-offset`, `--sf-corner-tr-offset`, `--sf-corner-tl-offset` with `0px` fallback) instead of coupling to specific built-in extensions.
 - Respect `@media (prefers-reduced-motion: reduce)` and `@media print`.
 
 ---
@@ -188,13 +181,15 @@ SiteFlow enforces a strict **declarative-only** sandbox for external plugin pack
 
 ## Local Validation
 
-Validate manifests and scripts locally before submitting changes:
+Validate manifests, contract parity, SVG security, JS syntax, and ZIP packaging locally before submitting changes (matches CI):
 
 ```bash
-python3 -m json.tool siteflow-pack.json > /dev/null
-for f in plugins/*/plugin.json; do python3 -m json.tool "$f" > /dev/null; done
+python3 scripts/validate_pack.py
+python3 scripts/validate_pack.py --standalone
 for f in plugins/*/assets/*.js; do node --check "$f"; done
 ```
+
+When a sibling `../SiteFlow` checkout (or `$SITEFLOW_DIR`) is present, `scripts/validate_pack.py` delegates directly to `SiteFlow`'s `app.extensions.pack_validator` and asserts that `schema/pack-contract.json` matches SiteFlow's live contract with zero drift. In standalone/CI environments it loads all limits, allowlists, and regexes from `schema/pack-contract.json`.
 
 ---
 

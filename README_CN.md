@@ -2,7 +2,7 @@
 
 [English](./README.md) | 简体中文
 
-**SiteFlow** 官方声明式扩展插件包（`schema_version: 1`）。可在任意 SiteFlow 实例中通过 GitHub 订阅地址或离线 ZIP 一键导入，为 **博客（Blog）**、**空间（Space）** 与 **简历（Resume）** 项目提供轻量、暗黑自适应且符合 `BLOG_CSP` 的前端增强体验。
+**SiteFlow** 官方声明式扩展插件包（`schema_version: 1`）。可在任意 SiteFlow 实例中通过 GitHub 订阅地址或离线 ZIP 一键导入，为 **博客（Blog）**、**空间（Space）**、**简历（Resume）** 与 **漂流瓶（Bottle）** 项目提供轻量、暗黑自适应且符合严格 CSP 的前端增强体验。
 
 ---
 
@@ -10,7 +10,7 @@
 
 ### 方式一：通过 GitHub 仓库地址订阅（推荐）
 
-1. 在 SiteFlow 管理后台打开任意 **博客**、**空间** 或 **简历** 项目的管理页。
+1. 在 SiteFlow 管理后台打开任意 **博客**、**空间**、**简历**、**漂流瓶** 项目管理页（或全站默认扩展）。
 2. 在「扩展插件」区域展开 **「插件订阅源」** 面板。
 3. 填入本仓库地址并点击 **订阅**：
    ```text
@@ -39,23 +39,9 @@
 
 ---
 
-## 官方内置插件 vs. 订阅插件包
+## 官方内置扩展 vs. 声明式插件包
 
-SiteFlow 将 **内置官方插件**（`pack_id: "official"`，随 SiteFlow 本体内置，支持服务端模板与媒体上传等深度钩子）与 **声明式订阅插件包**（纯 JSON 清单 + 静态 CSS/JS/SVG 资源，可自由订阅、同步与批量卸载）清晰解耦：
-
-| 类型 | 插件 ID | 适用目标 | 核心能力说明 |
-| :--- | :--- | :--- | :--- |
-| 内置（`official`） | `post_cover` | `blog` | 文章封面上传与展示（列表卡片 + 文章顶部插槽） |
-| 内置（`official`） | `post_background` | `blog` | 博客页面氛围背景预设、自定义背景图上传、透明度与卡片玻璃质感 |
-| 内置（`official`） | `mascot` | `blog`, `space` | 二次元看板娘 v2（6 款原创 SVG 皮肤、自定义头像、自由拖拽与可选流式 AI 对话） |
-| 内置（`official`） | `space_banner` | `space` | 空间顶部服务端渲染公告横幅，支持色调与会话级关闭 |
-| 内置（`official`） | `space_background` | `space` | 空间背景预设、自定义背景图上传与磨砂卡片模式 |
-| 内置（`official`） | `resume_style` | `resume` | 简历强调色、纸张底色、版面密度、字体风格与打印安全样式 |
-| 插件包（`siteflow-plugins`） | `reading_progress` | `blog` | 声明式文章滚动阅读进度条与悬浮百分比胶囊 |
-| 插件包（`siteflow-plugins`） | `code_copy_badge` | `blog` | 声明式代码块语言标签与一键复制工具栏 |
-| 插件包（`siteflow-plugins`） | `space_welcome_badge` | `space` | 声明式空间状态徽章栏与实时作品计数 |
-| 插件包（`siteflow-plugins`） | `resume_print_badge` | `resume` | 声明式简历求职状态条与打印显隐开关 |
-| 插件包（`siteflow-plugins`） | `dafeiyu_theme` | `space`, `blog`, `resume` | 声明式深海蓝白配色 Tokens、自定义 SVG 图标覆盖集与标题旁微动效大肥鱼徽章 |
+SiteFlow 将具备服务端深度钩子的 **内置官方扩展**（`pack_id: "official"`）保留在主仓库内，并将纯前端主题与装饰小部件解耦至 **声明式订阅插件包**（JSON 清单 + 静态 CSS/JS/SVG 资源）。内置扩展完整清单、`PageSurface` 能力位与三层继承规则请以主仓库 [`docs/PLUGIN_DESIGN.md`](https://github.com/mcocdaa/SiteFlow/blob/main/docs/PLUGIN_DESIGN.md) 为准。
 
 ---
 
@@ -63,10 +49,16 @@ SiteFlow 将 **内置官方插件**（`pack_id: "official"`，随 SiteFlow 本�
 
 ```text
 siteflow-plugins/
+├── AGENTS.md
+├── CONTRIBUTING.md
 ├── LICENSE
 ├── README.md
 ├── README_CN.md
 ├── siteflow-pack.json
+├── schema/
+│   └── pack-contract.json
+├── scripts/
+│   └── validate_pack.py
 └── plugins/
     ├── reading_progress/
     │   ├── plugin.json
@@ -133,8 +125,9 @@ siteflow-plugins/
 | `description` / `description_en` | 否 | 0..300 字符 | 中英文功能简介。 |
 | `version` | 是 | 语义化版本号（如 `"1.0.0"`） | 插件版本号。 |
 | `icon` | 否 | SiteFlow `icons.html` 中有效的 Lucide 图标名（缺省回退为 `"puzzle"`） | 管理后台插件卡片图标。 |
-| `targets` | 是 | `["blog", "space", "resume"]` 的非空子集 | 允许启用该插件的项目类型。 |
-| `pages` | 否 | `["list", "post", "space", "resume"]` 的子集 | 实际渲染加载该插件的页面类型。 |
+| `targets` | 条件必填 | `["blog", "space", "resume", "bottle"]` 的非空子集（已声明 `requires`/`excludes` 时可省略） | 允许启用该插件的项目类型。 |
+| `requires` / `excludes` | 否 | `PageSurface` 能力位子集（`has_content`、`has_children`、`has_items`、`has_posts`、`accepts_visitor_input`、`is_personal_profile`、`supports_layout`，两者不可重叠） | 基于页面能力位的自动适用性声明，新页面类型无需改动既有插件。 |
+| `pages` | 否 | `["list", "post", "space", "resume", "bottle"]` 的子集 | 实际渲染加载该插件的页面类型。 |
 | `slot` | 是 | `"body_start" \| "main_start" \| "body_end" \| "header" \| "aside" \| "overlay" \| "footer" \| "title_deco" \| "none"` | 挂载节点插入的模板插槽位置。 |
 | `assets` | 是 | `{"css": [...<=5], "js": [...<=5]}`，均位于 `assets/` 内且单文件 `<= 256 KB` | 同源下发的静态样式与延迟执行脚本。 |
 | `mount` | 否 | `{"tag": "div"\|"aside"\|"section"\|"span", "class": "...", "aria_label": "<=80"}` | SiteFlow 渲染的安全声明式挂载容器。 |
@@ -169,7 +162,7 @@ siteflow-plugins/
 - 使用 `[data-sf-pack-plugin$=".<id>"]` 后缀选择器定位挂载容器，确保他人 Fork 并更换 `pack_id` 后依然开箱可用。
 - 在 `try / catch` 中安全解析 `[data-sf-pack-config]` 并内置完整默认值兜底。
 - 严格采用 `document.createElement`、`document.createElementNS` 与 `.textContent` 构建界面，杜绝 `.innerHTML`。
-- 优先复用 SiteFlow CSS 变量（`--bg`、`--surface`、`--border`、`--text`、`--text-muted`、`--accent`、`--font-mono`）并提供降级色值，天然兼容亮暗主题。
+- 优先复用 SiteFlow CSS 变量（`--bg`、`--surface`、`--border`、`--text`、`--text-muted`、`--accent`、`--font-mono`）并提供降级色值，天然兼容亮暗主题；角落悬浮元素统一通过通用避让变量（`--sf-corner-br-offset`、`--sf-corner-bl-offset`、`--sf-corner-tr-offset`、`--sf-corner-tl-offset`，带 `0px` 兜底）排布，禁止耦合具体内置插件类名。
 - 完整尊重 `@media (prefers-reduced-motion: reduce)` 减弱动效偏好与 `@media print` 打印排版。
 
 ---
@@ -188,13 +181,15 @@ SiteFlow 对所有外部订阅插件包强制执行 **纯声明式安全边界**
 
 ## 本地校验命令
 
-提交修改前可通过以下命令快速校验清单与脚本语法：
+提交修改前请在仓库根目录执行全量校验（与 CI 门禁完全一致）：
 
 ```bash
-python3 -m json.tool siteflow-pack.json > /dev/null
-for f in plugins/*/plugin.json; do python3 -m json.tool "$f" > /dev/null; done
+python3 scripts/validate_pack.py
+python3 scripts/validate_pack.py --standalone
 for f in plugins/*/assets/*.js; do node --check "$f"; done
 ```
+
+当存在兄弟目录 `../SiteFlow`（或设置环境变量 `SITEFLOW_DIR`）时，`scripts/validate_pack.py` 会直接调用 SiteFlow 主仓库的 `app.extensions.pack_validator` 并核对 `schema/pack-contract.json` 与 SiteFlow 实时契约零漂移；在无 SiteFlow 源码的独立/CI 环境下自动读取 `schema/pack-contract.json` 完成全套校验。
 
 ---
 

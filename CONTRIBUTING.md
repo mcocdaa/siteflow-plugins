@@ -18,7 +18,7 @@ SiteFlow 的外部插件订阅系统采用 **纯声明式 + 零构建原生前�
   - 始终通过 `[data-sf-pack-plugin$=".<id>"]` 后缀选择器查找挂载节点，确保 Fork 更换 `pack_id` 后仍可正常工作；
   - 读取 `[data-sf-pack-config]` 时使用 `try / catch` 并提供完整默认值兜底；
   - 严格使用 `document.createElement` / `document.createElementNS` / `.textContent` 构建节点，禁止 `.innerHTML`；
-  - 复用 SiteFlow CSS 变量（`--bg`、`--surface`、`--border`、`--text`、`--text-muted`、`--accent`、`--font-mono`），并尊重 `@media (prefers-reduced-motion: reduce)` 与 `@media print`。
+  - 复用 SiteFlow CSS 变量（`--bg`、`--surface`、`--border`、`--text`、`--text-muted`、`--accent`、`--font-mono`），角落悬浮组件使用通用避让变量 `var(--sf-corner-{br,bl,tr,tl}-offset, 0px)` 而非具体插件类名，并尊重 `@media (prefers-reduced-motion: reduce)` 与 `@media print`。
 
 ---
 
@@ -27,6 +27,8 @@ SiteFlow 的外部插件订阅系统采用 **纯声明式 + 零构建原生前�
 ```text
 siteflow-plugins/
 ├── siteflow-pack.json              # 插件包顶层清单（注册全部插件路径）
+├── schema/
+│   └── pack-contract.json          # 由 SiteFlow 导出的单一真相源契约快照
 ├── scripts/
 │   └── validate_pack.py            # 本地与 CI 共用的全量门禁校验脚本
 └── plugins/
@@ -61,7 +63,8 @@ siteflow-plugins/
 | `description` / `description_en` | 建议 | 0..300 字符中英文简介 |
 | `version` | 是 | SemVer（如 `"1.0.0"`） |
 | `icon` | 否 | SiteFlow 内置 Lucide 图标名（`^[a-z0-9-]{1,32}$`，默认 `"puzzle"`） |
-| `targets` | 是 | `["blog", "space", "resume"]` 的非空子集 |
+| `targets` | 条件必填 | `["blog", "space", "resume", "bottle"]` 的非空子集（声明 `requires`/`excludes` 时可省略） |
+| `requires` / `excludes` | 否 | `PageSurface` 能力位子集（两者不可重叠） |
 | `pages` | 否 | `["list", "post", "space", "resume", "bottle"]` 的非空子集 |
 | `slot` | 是 | 仅允许 `"body_start"`, `"main_start"`, `"body_end"`, `"header"`, `"aside"`, `"overlay"`, `"footer"`, `"title_deco"`, `"none"` |
 | `mount` | 否 | `{"tag": "div"\|"aside"\|"section"\|"span", "class": "安全类名(<=8)", "aria_label": "<=80"}` |
